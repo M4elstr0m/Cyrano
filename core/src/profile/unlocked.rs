@@ -5,6 +5,7 @@ use crate::crypto;
 use crate::cv_data::CvData;
 use std::path::Path;
 
+/// A decrypted profile holding its CV data and the key needed to save it.
 pub struct UnlockedProfile {
     // Identity
     identity: Identity,
@@ -36,14 +37,17 @@ impl UnlockedProfile {
         })
     }
 
+    /// Returns the identity of the profile.
     pub fn identity(&self) -> &Identity {
         &self.identity
     }
 
+    /// Returns the CV data of the profile.
     pub fn data(&self) -> &CvData {
         &self.data
     }
 
+    /// Returns the CV data of the profile for modification.
     pub fn data_mut(&mut self) -> &mut CvData {
         &mut self.data
     }
@@ -54,6 +58,7 @@ impl UnlockedProfile {
         Ok(())
     }
 
+    /// Tells whether the CV data changed since it was loaded or last saved.
     pub fn is_modified(&self) -> Result<bool, Error> {
         Ok(self.data.content_hash()? != self.initial_data_hash)
     }
@@ -62,6 +67,7 @@ impl UnlockedProfile {
         LockedProfile::new(self.identity)
     }
 
+    /// Encrypts the CV data and writes it into the profile folder.
     pub fn save(&mut self, profile_dir: &Path) -> Result<(), Error> {
         let plaintext = self.data.to_bytes()?;
         let key_blob = crypto::encrypt_with_key(&self.key, &plaintext)?;
@@ -77,6 +83,7 @@ impl UnlockedProfile {
         Ok(())
     }
 
+    /// Encrypts an asset and stores it in the profile folder.
     pub fn save_asset(&self, profile_dir: &Path, asset: &Asset) -> Result<(), Error> {
         let assets_dir = super::assets_dir(profile_dir);
 
@@ -89,6 +96,7 @@ impl UnlockedProfile {
         Ok(())
     }
 
+    /// Reads and decrypts a stored asset by file name.
     pub fn load_asset(&self, profile_dir: &Path, filename: &str) -> Result<Asset, Error> {
         let blob = std::fs::read(super::assets_dir(profile_dir).join(filename))?;
 

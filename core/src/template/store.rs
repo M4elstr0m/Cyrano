@@ -6,11 +6,13 @@ use std::{
     path::{Path, PathBuf},
 };
 
+/// Every template found in the templates folder.
 pub struct Store {
     templates: HashMap<PathBuf, Template>,
 }
 
 impl Store {
+    /// Scans the templates folder, returning the store and a warning for each broken template.
     pub fn load(templates_dir: &Path) -> Result<(Self, Vec<(PathBuf, Error)>), Error> {
         std::fs::create_dir_all(templates_dir)?;
 
@@ -39,10 +41,12 @@ impl Store {
         Ok((Store { templates }, marker_warnings))
     }
 
+    /// Returns the template of the given folder, if any.
     pub fn template(&self, template_dir: &Path) -> Option<&Template> {
         self.templates.get(template_dir)
     }
 
+    /// Lists every template with its folder.
     pub fn all_templates(&self) -> Vec<(&Path, &Template)> {
         self.templates
             .iter()
@@ -50,6 +54,7 @@ impl Store {
             .collect()
     }
 
+    /// Renders the template of the given folder with the CV data and assets.
     pub fn render(
         &self,
         template_dir: &Path,
@@ -61,6 +66,7 @@ impl Store {
         template.render(template_dir, cv_data, assets)
     }
 
+    /// Deletes a template folder from disk and forgets the template.
     pub fn delete_template(&mut self, template_dir: &Path) -> Result<(), Error> {
         if !self.templates.contains_key(template_dir) {
             return Err(Error::NotFound);

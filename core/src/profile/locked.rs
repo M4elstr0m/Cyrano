@@ -3,12 +3,14 @@ use crate::{crypto, cv_data::CvData};
 use super::{Error, Identity, UnlockedProfile};
 use std::path::Path;
 
+/// A profile whose data is still encrypted on disk.
 pub struct LockedProfile {
     // Identity
     identity: Identity,
 }
 
 impl LockedProfile {
+    /// Creates a locked profile from its identity.
     pub fn new(identity: Identity) -> Self {
         Self { identity }
     }

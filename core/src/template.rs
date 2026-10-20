@@ -15,20 +15,26 @@ use crate::{cv_data::CvData, profile::Asset};
 
 const AUTOESCAPE_SUFFIXES: [&str; 2] = ["html.tera", "html"];
 
+/// A template, as described by its marker file.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Template {
+    /// Display name of the template.
     pub name: String,
 
+    /// Short description of the template, if any.
     #[serde(default)]
     pub description: Option<String>,
 
+    /// Path of the HTML entry file, relative to the template folder in the marker file.
     pub entry_path: PathBuf,
 
+    /// Names of the assets a profile must provide to use the template.
     #[serde(default)]
     pub required_assets: Vec<String>,
 }
 
 impl Template {
+    /// Reads a template from a folder containing a marker file.
     pub fn load(template_dir: &Path) -> Result<Self, Error> {
         let marker_content = match std::fs::read_to_string(template_marker_path(template_dir)) {
             Ok(v) => v,
@@ -53,6 +59,7 @@ impl Template {
         Ok(template)
     }
 
+    /// Renders the entry file with the CV data and assets into HTML.
     pub fn render(
         &self,
         template_dir: &Path,
