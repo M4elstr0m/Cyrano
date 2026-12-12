@@ -4,20 +4,26 @@ use super::Error;
 use serde::{Deserialize, Serialize};
 use std::path::Path;
 
+/// Public information identifying a profile, stored unencrypted.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Identity {
+    /// Display name of the profile.
     pub name: String,
 
+    /// Creation time as a Unix timestamp.
     pub created_at: u64,
 
+    /// Time of the last interaction as a Unix timestamp, if any.
     #[serde(default)]
     pub last_interacted_with: Option<u64>,
 
+    /// Hex color used by the interface, if any.
     #[serde(default)]
     pub color: Option<String>, // hex color for ui
 }
 
 impl Identity {
+    /// Creates an identity stamped with the current time.
     pub fn new(name: String) -> Result<Self, Error> {
         let current_time = crate::time::current_timestamp()?;
 
@@ -42,6 +48,7 @@ impl Identity {
         ))
     }
 
+    /// Reads the identity marker file of a profile folder.
     pub fn load(profile_dir: &Path) -> Result<Self, Error> {
         let marker_content = match std::fs::read_to_string(super::identity_marker_path(profile_dir))
         {
@@ -59,6 +66,7 @@ impl Identity {
         Ok(identity)
     }
 
+    /// Writes the identity marker file into a profile folder.
     pub fn save(&self, profile_dir: &Path) -> Result<(), Error> {
         let marker_content = toml::to_string_pretty(self)?;
 

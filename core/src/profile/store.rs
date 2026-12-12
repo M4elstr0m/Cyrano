@@ -6,6 +6,7 @@ use std::{
     path::{Path, PathBuf},
 };
 
+/// Every profile found in the profiles folder, either locked or unlocked.
 pub struct Store {
     profiles_dir: PathBuf,
     locked: HashMap<PathBuf, LockedProfile>,
@@ -13,6 +14,7 @@ pub struct Store {
 }
 
 impl Store {
+    /// Scans the profiles folder, returning the store and a warning for each unreadable profile.
     pub fn load(profiles_dir: &Path) -> Result<(Self, Vec<(PathBuf, Error)>), Error> {
         std::fs::create_dir_all(profiles_dir)?;
 
@@ -52,6 +54,7 @@ impl Store {
         ))
     }
 
+    /// Creates a new password-protected profile and leaves it unlocked.
     pub fn create_profile(&mut self, name: String, password: &str) -> Result<PathBuf, Error> {
         let identity = Identity::new(name.clone())?;
         let profile_dir = self.profiles_dir.join(identity.generate_folder_name()?);
@@ -71,6 +74,7 @@ impl Store {
         Ok(profile_dir)
     }
 
+    /// Lists every locked profile with its folder.
     pub fn all_locked(&self) -> Vec<(&Path, &LockedProfile)> {
         self.locked
             .iter()
@@ -78,6 +82,7 @@ impl Store {
             .collect()
     }
 
+    /// Lists every unlocked profile with its folder.
     pub fn all_unlocked(&self) -> Vec<(&Path, &UnlockedProfile)> {
         self.unlocked
             .iter()
@@ -85,22 +90,27 @@ impl Store {
             .collect()
     }
 
+    /// Returns the locked profile of the given folder, if any.
     pub fn locked(&self, profile_dir: &Path) -> Option<&LockedProfile> {
         self.locked.get(profile_dir)
     }
 
+    /// Returns the locked profile of the given folder for modification, if any.
     pub fn locked_mut(&mut self, profile_dir: &Path) -> Option<&mut LockedProfile> {
         self.locked.get_mut(profile_dir)
     }
 
+    /// Returns the unlocked profile of the given folder, if any.
     pub fn unlocked(&self, profile_dir: &Path) -> Option<&UnlockedProfile> {
         self.unlocked.get(profile_dir)
     }
 
+    /// Returns the unlocked profile of the given folder for modification, if any.
     pub fn unlocked_mut(&mut self, profile_dir: &Path) -> Option<&mut UnlockedProfile> {
         self.unlocked.get_mut(profile_dir)
     }
 
+    /// Drops the decryption key of a profile and moves it back to the locked set.
     pub fn lock_profile(&mut self, profile_dir: &Path) -> Result<(), Error> {
         let unlocked = self.unlocked.remove(profile_dir).ok_or(Error::NotFound)?;
 
@@ -110,6 +120,7 @@ impl Store {
         Ok(())
     }
 
+    /// Decrypts a profile with its password and moves it to the unlocked set.
     pub fn unlock_profile(&mut self, profile_dir: &Path, password: &str) -> Result<(), Error> {
         let locked = self.locked.get(profile_dir).ok_or(Error::NotFound)?;
 
@@ -121,6 +132,7 @@ impl Store {
         Ok(())
     }
 
+    /// Deletes a profile folder from disk and forgets the profile.
     pub fn delete_profile(&mut self, profile_dir: &Path) -> Result<(), Error> {
         if !self.locked.contains_key(profile_dir) && !self.unlocked.contains_key(profile_dir) {
             return Err(Error::NotFound);

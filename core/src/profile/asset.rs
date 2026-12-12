@@ -2,6 +2,7 @@ use super::Error;
 use base64::{Engine, engine::general_purpose::STANDARD};
 use serde::{Deserialize, Serialize};
 
+/// A named binary file stored with a profile, such as a profile picture.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Asset {
     name: String,
@@ -9,14 +10,17 @@ pub struct Asset {
 }
 
 impl Asset {
+    /// Creates an asset from a file name and its raw bytes.
     pub fn new(name: String, bytes: Vec<u8>) -> Self {
         Self { name, bytes }
     }
 
+    /// Returns the file name of the asset.
     pub fn name(&self) -> &str {
         &self.name
     }
 
+    /// Returns the raw bytes of the asset.
     pub fn bytes(&self) -> &[u8] {
         &self.bytes
     }
@@ -29,6 +33,7 @@ impl Asset {
         }
     }
 
+    /// Encodes the asset as a base64 data URI, failing if its format is not recognized.
     pub fn data_uri(&self) -> Result<String, Error> {
         let mime = self.mime_type().ok_or(Error::UnrecognizedAssetFormat)?;
 

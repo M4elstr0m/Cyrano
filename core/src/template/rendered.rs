@@ -3,6 +3,7 @@ use std::path::{Path, PathBuf};
 use super::Error;
 use mestra_core as mestra;
 
+/// HTML produced by rendering a template, ready for PDF conversion.
 pub struct RenderedTemplate(String);
 
 const TEMP_FILE_PREFIX: &str = "cyrano_template";
@@ -12,6 +13,7 @@ impl RenderedTemplate {
         Self(content)
     }
 
+    /// Removes the temporary files left behind by earlier conversions.
     pub fn clear_temp_files() -> Result<(), Error> {
         for entry in std::fs::read_dir(std::env::temp_dir())? {
             let path = entry?.path();
@@ -41,6 +43,7 @@ impl RenderedTemplate {
         Ok(path)
     }
 
+    /// Converts the HTML to a PDF in the output folder and returns its path.
     pub async fn to_pdf(&self, output_dir: &Path) -> Result<PathBuf, Error> {
         let html_path = self.write_to_html()?;
 
