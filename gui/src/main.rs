@@ -3,10 +3,9 @@ use dioxus::prelude::*;
 use dioxus_native::{Config, LogicalSize, WindowAttributes};
 use state::AppState;
 use views::{Fatal, Shell};
-use winit::{
-    platform::{wayland::WindowAttributesExtWayland, x11::WindowAttributesExtX11},
-    window::Icon,
-};
+#[cfg(target_os = "linux")]
+use winit::platform::{wayland::WindowAttributesExtWayland, x11::WindowAttributesExtX11};
+use winit::window::Icon;
 
 mod components;
 mod preferences;
@@ -39,8 +38,12 @@ fn main() {
         .with_decorations(false)
         .with_transparent(true)
         .with_inner_size(LogicalSize::new(1360.0, 860.0));
-    let window = WindowAttributesExtWayland::with_name(window, "cyrano", "cyrano");
-    let window = WindowAttributesExtX11::with_name(window, "cyrano", "cyrano");
+    #[cfg(target_os = "linux")]
+    let window = WindowAttributesExtX11::with_name(
+        WindowAttributesExtWayland::with_name(window, "cyrano", "cyrano"),
+        "cyrano",
+        "cyrano",
+    );
 
     dioxus_native::launch_cfg(
         App,
